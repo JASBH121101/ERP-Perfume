@@ -51,6 +51,8 @@ concurrency:
 permissions:
   contents: read
 
+  contents: read
+
 jobs:
   validate:
     name: Static, unit and browser tests
@@ -61,6 +63,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Node.js 22
@@ -69,7 +72,7 @@ jobs:
           node-version: 22
 
       - name: Install pinned ERP dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
@@ -80,8 +83,21 @@ jobs:
           node --input-type=module --check < worker/src/erp.js
           node --input-type=module --check < worker/src/permissions.js
 
-      - name: Run build, static checks, unit tests and E2E
-        run: bash scripts/run-validation.sh
+      - name: Run incremental PR gate or full certification
+        env:
+          QA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          QA_DIFF_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          QA_FORCE_FULL: ${{ github.event_name != 'pull_request' }}
+        run: node scripts/qa-impact.mjs
+
+      - name: Upload QA impact certification report
+        if: always() && hashFiles('.ai-output/qa-impact/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: erp-qa-impact-report
+          path: .ai-output/qa-impact/
+          retention-days: 14
+          if-no-files-found: ignore
 
 
       - name: Upload Playwright visual evidence
