@@ -96,11 +96,11 @@ The tests use demo data only. They do not connect to Neon or R2. The end-to-end 
 
 ## JB Expert QA integration
 
-The ERP pull-request workflow runs **JB Expert QA 0.7.0** in two complementary stages: static source audit and isolated browser/visual audit.
+The ERP pull-request workflow runs **JB Expert QA 0.8.1** in two complementary stages: static source audit and isolated browser/visual audit.
 
 - GitHub Actions reads the private `JASBH121101/JB-Expert-QA` repository using the repository secret `JBQA_REPO_READ_TOKEN`.
 - The token is a fine-grained PAT restricted to that repository with `Contents: read-only`. It is never written to the workspace or any report.
-- The engine is pinned to certified JB Expert QA commit `a6a8a9d2a40df59944a321d218c2357c0f87047d` (engine package version 0.8.0) for reproducible builds. Updating the engine requires a reviewed commit change in `.github/workflows/jb-expert-qa.yml`.
+- The engine is pinned to certified JB Expert QA commit `415b67b0056fa641f93c47adb970f4927100f81c` (engine package version 0.8.1) for reproducible builds. Updating the engine requires a reviewed commit change in `.github/workflows/jb-expert-qa.yml`.
 - The ERP keeps its own `jb-expert-qa.config.json` policy: profile `jb-parfums-erp`, minimum score **90/100**, and a security weight of **45%**. The workflow passes this file to the auditor; other projects continue using the shared general profile unless they supply their own.
 - The static audit examines a clean archive of the exact ERP pull-request revision. It does not execute code, install ERP packages, or connect to the database.
 - The optional OSV.dev step sends only exact npm package names and versions. The repository commits a root npm lockfile. CI installs the exact dependency tree with `npm ci`; the project audit can therefore inspect direct and transitive package versions from the lockfile.
