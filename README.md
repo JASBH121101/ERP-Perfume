@@ -63,12 +63,12 @@ These are database-backed workflows, not browser-local DEMO datasets. However, t
 ## Build and tests
 
 ```sh
-npm install
+npm ci
 npm run build
 npm run test:unit
 npm test
 ```
 
-The GitHub Actions workflows run static checks, unit tests, browser tests and the separate JB Expert QA source/visual audit. A green source/visual QA run does not replace database-backed end-to-end testing against the live Worker.
+The GitHub Actions workflows run static checks, unit tests, browser tests and the separate JB Expert QA source/visual audit. Pull requests use a fail-closed impact map for tightly scoped low-risk tests; unknown or shared areas and all main/manual runs execute the full suite. A green source/visual QA run does not replace database-backed end-to-end testing against the live Worker.
 
 See [Backend setup](docs/backend-setup.md) for runtime architecture and [Production cutover](docs/production-cutover.md) for the current release gate and required final checks.
