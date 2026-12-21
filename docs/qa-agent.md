@@ -64,10 +64,10 @@ API usage is billed separately from a ChatGPT subscription. Configure a project 
 
 ## Local development
 
-No project software needs to be installed on a work computer. GitHub Actions installs the pinned test dependency on its hosted runner.
+No project software needs to be installed on a work computer. GitHub Actions installs the committed dependency tree on its hosted runner.
 
 To run the same checks on a developer machine that already has Node.js 22+, Python 3 and Chromium:
-- npm install --no-package-lock --no-audit --no-fund
+- npm ci
 - npx playwright install chromium
 - bash scripts/run-validation.sh
 
@@ -100,10 +100,10 @@ The ERP pull-request workflow runs **JB Expert QA 0.7.0** in two complementary s
 
 - GitHub Actions reads the private `JASBH121101/JB-Expert-QA` repository using the repository secret `JBQA_REPO_READ_TOKEN`.
 - The token is a fine-grained PAT restricted to that repository with `Contents: read-only`. It is never written to the workspace or any report.
-- The engine is pinned to commit `92f23fafd679c31dcbe496a4e1b3801d3f14fb7f` for reproducible builds. Updating the engine requires a reviewed commit change in `.github/workflows/ui-checks.yml`.
+- The engine is pinned to certified JB Expert QA commit `a6a8a9d2a40df59944a321d218c2357c0f87047d` (engine package version 0.8.0) for reproducible builds. Updating the engine requires a reviewed commit change in `.github/workflows/jb-expert-qa.yml`.
 - The ERP keeps its own `jb-expert-qa.config.json` policy: profile `jb-parfums-erp`, minimum score **90/100**, and a security weight of **45%**. The workflow passes this file to the auditor; other projects continue using the shared general profile unless they supply their own.
 - The static audit examines a clean archive of the exact ERP pull-request revision. It does not execute code, install ERP packages, or connect to the database.
-- The optional OSV.dev step sends only exact npm package names and versions. The ERP has no root npm lockfile, so current advisory coverage is partial and does not include transitive dependencies.
+- The optional OSV.dev step sends only exact npm package names and versions. The repository commits a root npm lockfile. CI installs the exact dependency tree with `npm ci`; the project audit can therefore inspect direct and transitive package versions from the lockfile.
 - The visual job installs only the pinned JB Expert QA browser dependencies with lifecycle scripts disabled, then launches Chromium against a temporary loopback server. That server exposes only `index.html` and `assets/**` from the pull-request checkout.
 - The visual audit checks mobile (390×844), tablet (768×1024), and desktop (1365×900), runs axe-core locally, measures overlap between visible interactive controls, explores up to 12 safe interactive states per viewport, and captures screenshots for each viewport.
 - The visual browser uses `sameOriginOnly: true`: any HTTP(S) or WebSocket request to an origin other than the temporary local preview is blocked and recorded. It cannot reach Neon, Cloudflare R2, external APIs, analytics, or production services.
@@ -118,5 +118,14 @@ The existing Playwright end-to-end suite remains independent. JB Expert QA suppl
 
 ## Supply-chain advisory lookup
 
-The ERP's `jb-parfums-erp` profile enables OSV.dev lookup for npm package versions. The ERP currently has no root npm lockfile, so the first pass can check exact pinned direct dependencies from `package.json` but will explicitly report partial coverage: transitive dependencies are not evaluated until a supported lockfile is committed. The lookup is best-effort (`required: false`) so a temporary external advisory-service outage does not masquerade as a clean result or block unrelated browser tests. Any returned high or critical OSV advisory blocks the QA gate; a critical result also fails the engine's scoring gate.
+The ERP's `jb-parfums-erp` profile enables OSV.dev lookup for npm package versions. The committed root `package-lock.json` allows the advisory scanner to inspect the resolved dependency tree, including transitive packages. CI uses `npm ci` to ensure the tested tree matches that lockfile. The lookup is best-effort (`required: false`) so a temporary external advisory-service outage does not masquerade as a clean result or block unrelated browser tests. Any returned high or critical OSV advisory blocks the QA gate; a critical result also fails the engine's scoring gate.
 
+
+
+## Incremental ERP quality gate
+
+Pull requests use a conservative, versioned impact map at `config/qa-impact-map.json`. The runner selects a narrow unit-test scope only when every changed path matches an explicitly mapped, low-risk module. Any unmapped path, shared application entry point, workflow, build/configuration file, Worker/API path, authentication or permissions path, database/migration path, finance/HR path, or E2E test change selects the full ERP quality gate.
+
+The selective profile still runs the database migration integrity/readiness checks, production bundle build, static UI checks, the mapped unit test, and the independent JB Expert QA source/visual workflows. A selective PASS is recorded as **SELECTIVE**, never as integral certification. Main-branch pushes and manual runs always execute the full suite. The runner does not reuse earlier test results; each selected test executes fresh.
+
+The map deliberately starts with a small safe surface (isolated analytics-chart logic). Expanding it requires a reviewed mapping, direct unit coverage, and tests proving that unknown and shared paths fall back to full validation.
