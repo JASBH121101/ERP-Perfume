@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "description": "Fail-closed ERP impact map. Only explicitly mapped isolated modules can use the selective PR profile; every unknown/shared/business-critical path runs the full suite.",
+  "alwaysFullPatterns": [
+    "package.json",
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    ".github/**",
+    "scripts/**",
+    "db/**",
+    "worker/**",
+    "functions/**",
+    "docs/**",
+    "wrangler.toml",
+    "index.html",
+    "assets/css/**",
+    "assets/js/app.js",
+    "assets/js/bootstrap.mjs",
+    "assets/js/catalog-import.mjs",
+    "assets/js/export-tools.mjs",
+    "assets/js/financial-snapshot.mjs",
+    "assets/js/hr-calculations.mjs",
+    "assets/js/hr-contract-reminders.mjs",
+    "assets/js/permission-utils.mjs",
+    "assets/js/reporting-periods.mjs",
+    "tests/e2e/**",
+    "tests/database-*.test.mjs",
+    "tests/permissions.test.mjs",
+    "tests/worker-auth.test.mjs",
+    "tests/inventory.test.mjs",
+    "tests/procurement-payables.test.mjs",
+    "tests/financial-snapshot.test.mjs",
+    "tests/hr-*.test.mjs",
+    "jb-expert-qa.config.json"
+  ],
+  "components": [
+    {
+      "id": "analytics-charts",
+      "description": "Isolated chart presentation helpers; does not own financial calculations, authorization, API or persistence.",
+      "paths": [
+        "assets/js/analytics-charts.mjs",
+        "tests/analytics-charts.test.mjs"
+      ],
+      "dependsOn": [],
+      "unitTests": [
+        "tests/analytics-charts.test.mjs"
+      ]
+    }
+  ]
+}
