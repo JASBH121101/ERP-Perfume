@@ -37,7 +37,7 @@ test("allows a mapped isolated analytics module to run selectively", () => {
   const plan = decidePlan(["assets/js/analytics-charts.mjs"], map, { fileExists });
   assert.equal(plan.profile, "SELECTIVE");
   assert.equal(plan.integralCertification, false);
-  assert.deepEqual(plan.unitTests, ["tests/analytics-charts.test.mjs"]);
+  assert.deepEqual(plan.unitTests, ["tests/analytics-charts.test.mjs", "tests/dashboard-summary.test.mjs"]);
 });
 
 test("includes transitive dependent component tests", () => {
