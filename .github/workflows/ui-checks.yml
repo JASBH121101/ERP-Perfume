@@ -15,6 +15,7 @@ on:
       - "worker/**"
       - "db/**"
       - "scripts/**"
+      - "config/**"
       - "tests/**"
       - "package.json"
       - "jb-expert-qa.config.json"
@@ -37,6 +38,7 @@ on:
       - "worker/**"
       - "db/**"
       - "scripts/**"
+      - "config/**"
       - "tests/**"
       - "package.json"
       - "jb-expert-qa.config.json"
@@ -49,8 +51,6 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
-
   contents: read
 
 jobs:
@@ -98,6 +98,7 @@ jobs:
           path: .ai-output/qa-impact/
           retention-days: 14
           if-no-files-found: ignore
+
 
 
       - name: Upload Playwright visual evidence
