@@ -12,6 +12,7 @@ on:
       - "worker/**"
       - "db/**"
       - "scripts/**"
+      - "config/**"
       - "tests/**"
       - "package.json"
       - "jb-expert-qa.config.json"
@@ -28,6 +29,7 @@ on:
       - "worker/**"
       - "db/**"
       - "scripts/**"
+      - "config/**"
       - "tests/**"
       - "package.json"
       - "jb-expert-qa.config.json"
@@ -83,14 +85,7 @@ jobs:
       - name: Install pinned ERP dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Add the resolved npm lockfile to main once
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          if gh api "repos/${GITHUB_REPOSITORY      - name: Install pinned JB Expert QA dependencies
+      - name: Install pinned JB Expert QA dependencies
         run: npm --prefix .jb-expert-qa install --ignore-scripts --no-audit --no-fund --package-lock=false
 
       - name: Install Chromium for visual audit
